@@ -77,13 +77,15 @@ if (Test-Path -LiteralPath $mods) {
     if ($extra.Count -eq 0) { Ok "mods/ vacia" } else { Fail "mods/ contiene $($extra.Count) archivos" }
 } else { Fail "Falta la carpeta mods/" }
 
-# No game assets leaked
-$leaks = Get-ChildItem -LiteralPath $Stage -Recurse -File -Include *.xex, *.afs, *.iso -ErrorAction SilentlyContinue
+# No game assets leaked (match by extension; -Include is unreliable here).
+$leaks = Get-ChildItem -LiteralPath $Stage -Recurse -File |
+    Where-Object { $_.Extension -in @(".xex", ".afs", ".iso") }
 if ($leaks.Count -eq 0) { Ok "sin assets del juego (xex/afs/iso)" } else { Fail "assets del juego en el stage: $($leaks.Count)" }
 
 # Zip clean
-$zip = Join-Path $root "github\DBZ-Budokai-1-HD-Collection-$ver.zip"
-if (-not (Test-Path -LiteralPath $zip)) { $zip = Join-Path $root "DBZ-Budokai-1-HD-Collection-$ver.zip" }
+$zip = Join-Path $root "github\DBZ-Budokai-1-HD-Collection-v$ver.zip"
+if (-not (Test-Path -LiteralPath $zip)) { $zip = Join-Path $root "DBZ-Budokai-1-HD-Collection-v$ver.zip" }
+if (-not (Test-Path -LiteralPath $zip)) { $zip = Join-Path $root "github\DBZ-Budokai-1-HD-Collection-$ver.zip" }
 if (Test-Path -LiteralPath $zip) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $z = [System.IO.Compression.ZipFile]::OpenRead($zip)

@@ -75,6 +75,9 @@ Copy-Item -LiteralPath $core (Join-Path $OutDir "dbz1.exe")
 foreach ($dll in $dlls) {
     $from = Join-Path $build $dll
     if (-not (Test-Path -LiteralPath $from)) {
+        $from = Join-Path $root "rexglue\bin\$dll"
+    }
+    if (-not (Test-Path -LiteralPath $from)) {
         $from = Join-Path $root "github\$dll"
     }
     if (Test-Path -LiteralPath $from) {
