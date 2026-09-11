@@ -2,10 +2,14 @@
 > Copyright (c) NovaPowers. Released under the MIT License. Firmado por NovaPowers.
 >
 
-> **ESTADO: CERRADA (13/08/2026)** — diagnosticado y documentado. No bloquea la
-> jugabilidad. El fix de frustum clipping NO se aplicó (riesgo de regresión); pasa
-> a mejoras pendientes.
+> **ESTADO (actualizado 2026-09): ABIERTO.** El fix de frustum/clip que figuraba
+> como "candidato" **ya se probó y NO funcionó** (flag `dbz1_force_clip_disabled`,
+> revertido). Reorientado a la hipótesis del **resolve de EDRAM msaa0↔msaa2** y
+> con knobs de diagnóstico en la pestaña Dev. Ver **`SESION15_BLACKOUT.md`**.
+> No bloquea la jugabilidad.
 > Log analizado: `docs/logs/dbz1_gpu_diag_2100_backup.log` (run 21:00 del 10/08/2026).
+>
+> La sección 5 ("Fix candidato") queda como **descartada**; consúltese SESION15.
 
 ---
 

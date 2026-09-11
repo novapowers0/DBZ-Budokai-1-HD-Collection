@@ -21,6 +21,20 @@ de tu copia legal.
   `xbdecompress.exe` + DLLs) usadas por el pipeline.
 - `RELEASE_README.md` — este archivo
 
+## Novedades (v1.0.0)
+
+- **Launcher renovado (QoL)**: buscador de mods, caché de la lista, botones
+  *Activar todos* / *Desactivar todos* / *Refrescar* / *Abrir carpeta*, badges de
+  tipo con color, filas alternas y refresco automático tras un port/swap.
+- **`dbz1.exe` ahora lleva versión de archivo** (VERSIONINFO 1.0.0).
+- **Empaquetado reproducible**: `tools/make_release.ps1`,
+  `verify_release.ps1` y `sync_github.ps1`.
+- **`patches/`** con los parches del ReXGlue SDK (mods, backends, chrono/libc++).
+- **README bilingüe** ES/EN, guía de primer arranque y README de modding.
+- **Blackout**: documentado y reorientado; la pestaña Dev incluye una sección
+  experimental para aislar la causa (resolve de EDRAM). Ver
+  `docs/re/SESION15_BLACKOUT.md`.
+
 ## Novedades (v0.5.0)
 
 - **Backend Vulkan opcional [Experimental]**: en la pestaña **Video** del

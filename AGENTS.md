@@ -2,6 +2,32 @@
 
 > Copyright (c) NovaPowers. Released under the MIT License. Firmado por NovaPowers.
 >
+> 2026-09. **✅ v1.0.0 Modernización + fix del build roto por el toolchain**.
+> **(a) BUILD ROTO (crítico, resuelto)**: el `clang++` de retcomm
+> (`cmake-clang-v1`, MinGW) quedó PRIMERO en PATH y `CMakePresets.json` usaba
+> `clang++` a secas → compilaba con ABI GNU/libc++ (`std::__1`) mientras la SDK
+> prebuilt (`rexglue/`) es ABI **MSVC** (`?RegisterBind@ui@rex@@`) → link con
+> símbolos indefinidos. La toolchain de retcomm es SOLO MinGW (no hay clang-cl).
+> **Fix**: los presets windows ahora fijan
+> `C:/Program Files/LLVM/bin/{clang,clang++}.exe` + `llvm-rc.exe` (ABI MSVC,
+> igual que el proyecto hermano B3) y `CMakeLists` aborta con mensaje claro si
+> `CMAKE_CXX_SIMULATE_ID != "MSVC"`. Además el build dir tenía
+> `CMAKE_BUILD_TYPE` VACÍO (de ahí que enlazara libs *debug*): **hay que borrar
+> el dir y reconfigurar** con el preset. Portabilidad: `rex/chrono/chrono.h` y
+> `chrono_steady_cast.h` especializaban `std::chrono::clock_time_conversion`
+> (C++20, `__cpp_lib_chrono >= 201907`) sin guarda → fallaban con libc++ (que no
+> lo implementa); ahora van bajo `#if`. `src/version.rc` es **autocontenido**
+> (sin `#include <windows.h>`) para no depender de los headers MinGW.
+> **(b) Modernización del repo (espejo del B3)**: README bilingüe ES/EN con
+> badges y tabla de metadatos, `RELEASE_README`, `README_PRIMER_ARRANQUE.txt`,
+> `MODDING_README.md`, `docs/README.md` (índice), `patches/` (parches SDK),
+> `tools/make_release.ps1|verify_release.ps1|sync_github.ps1`, `src/version.rc`
+> (v1.0.0, fuente única de versión). **(c) QoL launcher**: buscador de mods,
+> caché de la lista + auto-refresh por `ModPipeline::Generation()`, botones
+> Enable/Disable all / Refresh / Open folder, badges de color y `RowBg`.
+> **(d) Blackout reorientado** (el fix de `clip_disable` ya se probó y falló):
+> knobs de resolve en Dev → "Experimental renderer (blackout testing)" +
+> `docs/re/SESION15_BLACKOUT.md`.
 > 2026-08-20. **✅ v0.5.1 El bundle del release ahora incluye la toolchain del
 > Model pipeline**: `mod center hd/` (runtime subset: launcher_mod_pipeline.py,
 > paths.py, characters_db.py, skin_colors.py, swaps/swap_b1.py,

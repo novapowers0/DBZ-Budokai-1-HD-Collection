@@ -5,8 +5,22 @@
 cmake_minimum_required(VERSION 3.25)
 project(dbz1 LANGUAGES CXX)
 
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# The project links the prebuilt ReXGlue SDK, which uses the MSVC ABI. Building
+# with a MinGW-targeting toolchain (GNU ABI / libc++) produces incompatible
+# symbols and fails at link time with cryptic undefined-symbol errors, so fail
+# early with a clear message. Use the MSVC-targeting LLVM, e.g. the
+# "C:/Program Files/LLVM/bin/clang++.exe" set by the win-amd64-* presets.
+if(WIN32 AND NOT CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
+    message(FATAL_ERROR
+        "This project must be built with an MSVC-ABI toolchain to match the "
+        "prebuilt ReXGlue SDK. The active compiler targets '${CMAKE_CXX_SIMULATE_ID}' "
+        "(GNU ABI). Configure with the win-amd64-* presets or pass "
+        "-DCMAKE_CXX_COMPILER=\"C:/Program Files/LLVM/bin/clang++.exe\".")
+endif()
 
 # Locate the pre-built ReXGlue SDK distribution. The SDK is bundled next to the
 # project in "rexglue/". Point REXSDK_DIR at the SDK install root elsewhere.
@@ -35,7 +49,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/sources.cmake")
 endif()
 
 if(WIN32)
-    add_executable(dbz1 WIN32 ${DBZ1_SOURCES})
+    add_executable(dbz1 WIN32 ${DBZ1_SOURCES} src/version.rc)
 else()
     add_executable(dbz1 ${DBZ1_SOURCES})
 endif()

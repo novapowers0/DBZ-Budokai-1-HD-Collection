@@ -204,6 +204,8 @@ void ModPipeline::RunAsync(const std::vector<std::string>& args) {
       if (!CreatePipe(&hOutRead, &hOutWrite, &sa, 0)) {
         AppendOutput("ERROR: no se pudo crear el pipe para python.\n");
         running_.store(false);
+      generation_.fetch_add(1);
+        generation_.fetch_add(1);
         return;
       }
       SetHandleInformation(hOutRead, HANDLE_FLAG_INHERIT, 0);
@@ -229,6 +231,8 @@ void ModPipeline::RunAsync(const std::vector<std::string>& args) {
                      std::to_string(GetLastError()) + ").\n");
         CloseHandle(hOutRead);
         running_.store(false);
+      generation_.fetch_add(1);
+        generation_.fetch_add(1);
         return;
       }
 
@@ -249,14 +253,17 @@ void ModPipeline::RunAsync(const std::vector<std::string>& args) {
         AppendOutput("\n[exit code " + std::to_string(rc) + "]\n");
       }
       running_.store(false);
+      generation_.fetch_add(1);
     } catch (const std::exception& e) {
       REXLOG_ERROR("dbz1: pipeline worker exception: {}", e.what());
       AppendOutput("\n[ERROR interno del pipeline: " + std::string(e.what()) + "]\n");
       running_.store(false);
+      generation_.fetch_add(1);
     } catch (...) {
       REXLOG_ERROR("dbz1: pipeline worker unknown exception");
       AppendOutput("\n[ERROR interno del pipeline: excepción desconocida]\n");
       running_.store(false);
+      generation_.fetch_add(1);
     }
   });
 }

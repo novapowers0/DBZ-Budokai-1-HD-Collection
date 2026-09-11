@@ -9,6 +9,7 @@
 
 #include <windows.h>
 #include <commdlg.h>
+#include <shellapi.h>
 
 #include <algorithm>
 #include <cstring>
@@ -50,6 +51,10 @@ REXCVAR_DECLARE(bool, dbz1_rumble);
 REXCVAR_DECLARE(bool, dbz1_mnk_mode);
 REXCVAR_DECLARE(bool, dbz1_dev_mode);
 REXCVAR_DECLARE(bool, dbz1_diag_logging);
+REXCVAR_DECLARE(bool, dbz1_direct_host_resolve);
+REXCVAR_DECLARE(bool, dbz1_pre_mask_resolve_l2_block);
+REXCVAR_DECLARE(bool, dbz1_mrt_edram_clamp_min);
+REXCVAR_DECLARE(bool, dbz1_gamma_rt_unorm16);
 
 // MnK keybinds (defined in rexinput -> rexruntime.dll, shared storage).
 REXCVAR_DECLARE(std::string, keybind_a);
@@ -579,6 +584,40 @@ ImVec4 ModTypeColor(const std::string& type) {
   return ImVec4(0.70f, 0.70f, 0.70f, 1.0f);
 }
 
+// Case-insensitive substring search (ASCII) for the mod list filter.
+bool IContains(const std::string& haystack, const std::string& needle) {
+  if (needle.empty()) return true;
+  auto lower = [](char c) {
+    return static_cast<char>((c >= 'A' && c <= 'Z') ? c + 32 : c);
+  };
+  if (needle.size() > haystack.size()) return false;
+  for (size_t i = 0; i + needle.size() <= haystack.size(); ++i) {
+    bool ok = true;
+    for (size_t j = 0; j < needle.size(); ++j) {
+      if (lower(haystack[i + j]) != lower(needle[j])) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) return true;
+  }
+  return false;
+}
+
+// Draws a small colored "badge" (filled rounded rect + centered text).
+void DrawBadge(const char* text, const ImVec4& color) {
+  const ImVec2 pad(6.0f, 2.0f);
+  const ImVec2 text_size = ImGui::CalcTextSize(text);
+  const ImVec2 pos = ImGui::GetCursorScreenPos();
+  const ImVec2 size(text_size.x + pad.x * 2.0f, text_size.y + pad.y * 2.0f);
+  ImDrawList* dl = ImGui::GetWindowDrawList();
+  dl->AddRectFilled(pos, ImVec2(pos.x + size.x, pos.y + size.y),
+                    ImGui::GetColorU32(color), 4.0f);
+  dl->AddText(ImVec2(pos.x + pad.x, pos.y + pad.y),
+              IM_COL32(15, 15, 15, 255), text);
+  ImGui::Dummy(size);
+}
+
 }  // namespace
 
 void LauncherDialog::DrawModsTab() {
@@ -590,22 +629,64 @@ void LauncherDialog::DrawModsTab() {
   ImGui::TextDisabled("mods/<name>/us/<file.afs>/<entry_index>/...");
   ImGui::Separator();
 
-  const std::vector<dbz1::ModInfo> mods = dbz1::ListMods();
-  if (mods.empty()) {
-    ImGui::TextDisabled("No mods found in the 'mods' folder next to the executable.");
-  } else {
-  // Summary line.
+  // Refresh the cached mod list when the pipeline produced a new mod
+  // (auto-refresh after a port/swap) or after the manifest editor saved.
+  if (mod_pipeline_.Generation() != last_pipeline_gen_) {
+    last_pipeline_gen_ = mod_pipeline_.Generation();
+    mods_loaded_ = false;
+  }
+  if (pending_manifest_reload_) {
+    pending_manifest_reload_ = false;
+    mods_loaded_ = false;
+  }
+  if (!mods_loaded_) {
+    mods_cache_ = dbz1::ListMods();
+    mods_loaded_ = true;
+  }
+
+  // Toolbar: search + bulk actions.
+  ImGui::SetNextItemWidth(240.0f);
+  ImGui::InputTextWithHint("##mods_search", "Search (name, author, type...)",
+                           mods_search_, sizeof(mods_search_));
+  ImGui::SameLine();
+  if (ImGui::Button("Enable all")) {
+    for (const dbz1::ModInfo& m : mods_cache_) dbz1::SetModEnabled(m.name, true);
+    mods_loaded_ = false;
+  }
+  ImGui::SameLine();
+  if (ImGui::Button("Disable all")) {
+    for (const dbz1::ModInfo& m : mods_cache_) dbz1::SetModEnabled(m.name, false);
+    mods_loaded_ = false;
+  }
+  ImGui::SameLine();
+  if (ImGui::Button("Refresh")) {
+    mods_loaded_ = false;
+  }
+  ImGui::SameLine();
+  if (ImGui::Button("Open folder")) {
+    const std::filesystem::path root = dbz1::ModsRoot();
+    std::error_code ec;
+    std::filesystem::create_directories(root, ec);
+    const std::wstring w = root.wstring();
+    ShellExecuteW(nullptr, L"open", w.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+  }
+
+  const std::string search = mods_search_;
   int enabled_count = 0;
-  for (const dbz1::ModInfo& mod : mods) {
+  for (const dbz1::ModInfo& mod : mods_cache_) {
     if (mod.enabled) ++enabled_count;
   }
   ImGui::TextColored(ImVec4(0.80f, 0.80f, 0.80f, 1.0f), "%d mods (%d enabled)",
-                     static_cast<int>(mods.size()), enabled_count);
+                     static_cast<int>(mods_cache_.size()), enabled_count);
   ImGui::Separator();
 
+  if (mods_cache_.empty()) {
+    ImGui::TextDisabled("No mods found in the 'mods' folder next to the executable.");
+  } else {
   const float table_w = ImGui::GetContentRegionAvail().x;
+  int shown = 0;
   if (ImGui::BeginTable("##mods_table", 4,
-                        ImGuiTableFlags_BordersInnerV |
+                        ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_RowBg |
                             ImGuiTableFlags_NoHostExtendX)) {
     ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 28.0f);
     ImGui::TableSetupColumn("Mod", ImGuiTableColumnFlags_WidthStretch);
@@ -614,7 +695,18 @@ void LauncherDialog::DrawModsTab() {
     ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 44.0f);
     ImGui::TableHeadersRow();
 
-    for (const dbz1::ModInfo& mod : mods) {
+    for (const dbz1::ModInfo& mod : mods_cache_) {
+      const std::string& filter_title =
+          mod.display_name.empty() ? mod.name : mod.display_name;
+      if (!search.empty() &&
+          !IContains(filter_title, search) && !IContains(mod.name, search) &&
+          !IContains(mod.description, search) && !IContains(mod.author, search) &&
+          !IContains(mod.type, search) &&
+          !IContains(ModTypeLabel(mod.type), search) &&
+          !IContains(mod.source, search) && !IContains(mod.target, search)) {
+        continue;
+      }
+      ++shown;
       ImGui::TableNextRow();
       const float row_h = ImGui::GetFrameHeight() + ImGui::GetStyle().CellPadding.y;
 
@@ -625,6 +717,7 @@ void LauncherDialog::DrawModsTab() {
                            (row_h - ImGui::GetFrameHeight()) * 0.5f);
       if (ImGui::Checkbox(("##mod_" + mod.name).c_str(), &current)) {
         dbz1::SetModEnabled(mod.name, current);
+        mods_loaded_ = false;  // re-list next frame (enabled-first order changes)
       }
 
       // Name + description.
@@ -650,7 +743,7 @@ void LauncherDialog::DrawModsTab() {
 
       // Type badge + status; full details in a tooltip.
       ImGui::TableSetColumnIndex(2);
-      ImGui::TextColored(ModTypeColor(mod.type), "%s", ModTypeLabel(mod.type));
+      DrawBadge(ModTypeLabel(mod.type), ModTypeColor(mod.type));
       if (mod.enabled) {
         ImGui::SameLine();
         ImGui::TextColored(ImVec4(0.35f, 0.85f, 0.35f, 1.0f), "ON");
@@ -688,6 +781,9 @@ void LauncherDialog::DrawModsTab() {
       }
     }
     ImGui::EndTable();
+  }
+  if (shown == 0) {
+    ImGui::TextDisabled("No mods match \"%s\".", search.c_str());
   }
 
   // Inline edit dialog for the selected mod's manifest.
@@ -1023,6 +1119,23 @@ void LauncherDialog::DrawDevTab() {
     REXCVAR_SET(dbz1_diag_logging, diag);
   }
   ImGui::TextDisabled("Writes per-frame GPU diagnostics. Large log files. Keep off normally.");
+
+  // Experimental renderer knobs to isolate the cutscene blackout. Defaults match
+  // the SDK. Change ONE at a time and start a duel; see docs/re/SESION15_BLACKOUT.md.
+  if (ImGui::CollapsingHeader("Experimental renderer (blackout testing)")) {
+    ImGui::TextWrapped(
+        "These are advanced GPU-plugin switches. Change one at a time, press Play "
+        "and start a duel to see which one clears the cutscene blackout. Restart "
+        "required. Defaults match the SDK.");
+    bool dhr = REXCVAR_GET(dbz1_direct_host_resolve);
+    if (ImGui::Checkbox("Direct host resolve", &dhr)) REXCVAR_SET(dbz1_direct_host_resolve, dhr);
+    bool pmr = REXCVAR_GET(dbz1_pre_mask_resolve_l2_block);
+    if (ImGui::Checkbox("Pre-mask resolve L2 block", &pmr)) REXCVAR_SET(dbz1_pre_mask_resolve_l2_block, pmr);
+    bool mec = REXCVAR_GET(dbz1_mrt_edram_clamp_min);
+    if (ImGui::Checkbox("Clamp MRT EDRAM range to min", &mec)) REXCVAR_SET(dbz1_mrt_edram_clamp_min, mec);
+    bool gru = REXCVAR_GET(dbz1_gamma_rt_unorm16);
+    if (ImGui::Checkbox("Gamma render targets as UNORM16", &gru)) REXCVAR_SET(dbz1_gamma_rt_unorm16, gru);
+  }
 
   ImGui::EndChild();
 }

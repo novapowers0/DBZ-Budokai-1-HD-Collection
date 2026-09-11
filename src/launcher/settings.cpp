@@ -190,6 +190,24 @@ REXCVAR_DECLARE(bool, dbz1_diag_logging);
 REXCVAR_DEFINE_BOOL(dbz1_skip_launcher, false, "DBZ1/Dev", "Skip the launcher on boot")
     .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
 
+// Experimental renderer knobs (GPU-plugin cvars in rexruntime.dll) used to
+// isolate the cutscene "blackout" (the duel intro renders black for ~4.5s).
+// Defaults match the SDK; forward by name in ApplyUserSettingsToSdk. Change ONE
+// at a time and start a duel to see which one affects the blackout. See
+// docs/re/SESION15_BLACKOUT.md.
+REXCVAR_DEFINE_BOOL(dbz1_direct_host_resolve, true, "DBZ1/Dev",
+                    "Blackout test: resolve render targets directly on the host")
+    .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
+REXCVAR_DEFINE_BOOL(dbz1_pre_mask_resolve_l2_block, true, "DBZ1/Dev",
+                    "Blackout test: pre-mask the resolve L2 block")
+    .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
+REXCVAR_DEFINE_BOOL(dbz1_mrt_edram_clamp_min, true, "DBZ1/Dev",
+                    "Blackout test: clamp the MRT EDRAM used range to the minimum")
+    .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
+REXCVAR_DEFINE_BOOL(dbz1_gamma_rt_unorm16, true, "DBZ1/Dev",
+                    "Blackout test: gamma render targets as UNORM16")
+    .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
+
 // SDK cvars we drive from the friendly settings. Only a few are exported as
 // linkable symbols by rexruntime.dll (resolution, fullscreen, present_effect,
 // user_language, audio_mute, host_present_from_non_ui_thread,
@@ -337,6 +355,12 @@ void ApplyUserSettingsToSdk() {
 
   // MSAA: forward the 2x toggle to the shared SDK cvar.
   SetSdkBool("native_2x_msaa", REXCVAR_GET(dbz1_msaa_2x));
+
+  // Experimental renderer knobs (blackout diagnosis; GPU-plugin cvars).
+  SetSdkBool("direct_host_resolve", REXCVAR_GET(dbz1_direct_host_resolve));
+  SetSdkBool("pre_mask_resolve_l2_block", REXCVAR_GET(dbz1_pre_mask_resolve_l2_block));
+  SetSdkBool("mrt_edram_used_range_clamp_to_min", REXCVAR_GET(dbz1_mrt_edram_clamp_min));
+  SetSdkBool("gamma_render_target_as_unorm16", REXCVAR_GET(dbz1_gamma_rt_unorm16));
 
   // Gamma: forward the user correction to the shared SDK cvar (applied on top
   // of the game's gamma ramp by the GPU plugin).

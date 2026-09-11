@@ -1,0 +1,78 @@
+/**
+ ******************************************************************************
+ * Xenia : Xbox 360 Emulator Research Project                                 *
+ ******************************************************************************
+ * Copyright 2022 Ben Vanik. All rights reserved.                             *
+ * Released under the BSD license - see LICENSE in the root for more details. *
+ ******************************************************************************
+ *
+ * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
+ */
+
+#pragma once
+
+#include <atomic>
+
+#include <rex/chrono/chrono.h>
+
+// This is in a separate header because casting to and from steady time points
+// usually doesn't make sense and is imprecise. However, NT uses the FileTime
+// epoch as a steady clock in waits. In such cases, include this header and use
+// clock_cast<>().
+
+// std::chrono::clock_time_conversion is a C++20 feature (__cpp_lib_chrono >=
+// 201907) not implemented by every standard library (the Windows toolchain's
+// libc++ reports 201611). Only specialize it when it exists.
+#if defined(__cpp_lib_chrono) && __cpp_lib_chrono >= 201907L
+namespace std::chrono {
+
+// This conveniently works only for Host time domain because Guest needs
+// additional scaling. Convert XSystemClock to WinSystemClock first if
+// necessary.
+template <>
+struct clock_time_conversion<::rex::chrono::WinSystemClock, std::chrono::steady_clock> {
+  // using NtSystemClock_ = ::rex::chrono::internal::NtSystemClock<domain_>;
+  using WinSystemClock_ = ::rex::chrono::WinSystemClock;
+  using steady_clock_ = std::chrono::steady_clock;
+
+  template <typename Duration>
+  typename WinSystemClock_::time_point operator()(
+      const std::chrono::time_point<steady_clock_, Duration>& t) const {
+    // Since there is no known epoch for steady_clock and even if, since it can
+    // progress differently than other common clocks (e.g. stopping when the
+    // computer is suspended), we need to use now() which introduces
+    // imprecision.
+    // Memory fences to keep the clock fetches close together to
+    // minimize drift. This pattern was benchmarked to give the lowest
+    // conversion error: error = sty_tpoint -
+    // clock_cast<sty>(clock_cast<nt>(sty_tpoint));
+    std::atomic_thread_fence(std::memory_order_acq_rel);
+    auto steady_now = steady_clock_::now();
+    auto nt_now = WinSystemClock_::now();
+    std::atomic_thread_fence(std::memory_order_acq_rel);
+
+    auto delta = std::chrono::floor<WinSystemClock_::duration>(t - steady_now);
+    return nt_now + delta;
+  }
+};
+
+template <>
+struct clock_time_conversion<std::chrono::steady_clock, ::rex::chrono::WinSystemClock> {
+  using WinSystemClock_ = ::rex::chrono::WinSystemClock;
+  using steady_clock_ = std::chrono::steady_clock;
+
+  template <typename Duration>
+  steady_clock_::time_point operator()(
+      const std::chrono::time_point<WinSystemClock_, Duration>& t) const {
+    std::atomic_thread_fence(std::memory_order_acq_rel);
+    auto steady_now = steady_clock_::now();
+    auto nt_now = WinSystemClock_::now();
+    std::atomic_thread_fence(std::memory_order_acq_rel);
+
+    auto delta = t - nt_now;
+    return steady_now + delta;
+  }
+};
+
+}  // namespace std::chrono
+#endif  // __cpp_lib_chrono >= 201907L

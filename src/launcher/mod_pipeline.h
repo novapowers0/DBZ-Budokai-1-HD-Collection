@@ -7,6 +7,7 @@
 #pragma once
 
 #include <atomic>
+#include <cstdint>
 #include <filesystem>
 #include <mutex>
 #include <string>
@@ -67,6 +68,11 @@ class ModPipeline {
   // Full accumulated output of the last/current run.
   std::string Output() const;
 
+  // Monotonic counter bumped every time a run finishes. The launcher compares
+  // it against its last-seen value to auto-refresh the mod list after a
+  // port/swap without the user pressing "Refresh".
+  uint32_t Generation() const { return generation_.load(); }
+
  private:
   void RunAsync(const std::vector<std::string>& args);
   void AppendOutput(const std::string& text);
@@ -85,6 +91,7 @@ class ModPipeline {
   std::vector<ModChar> b3_;
   bool loaded_ = false;
   std::atomic<bool> running_{false};
+  std::atomic<uint32_t> generation_{0};
   mutable std::mutex mutex_;
   std::string output_;
   std::thread worker_;

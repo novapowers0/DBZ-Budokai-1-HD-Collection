@@ -8,12 +8,14 @@
 
 #include <functional>
 #include <string>
+#include <vector>
 
 #include <imgui.h>
 
 #include <rex/ui/imgui_dialog.h>
 
 #include "mod_pipeline.h"
+#include "mods.h"
 
 namespace dbz1::launcher {
 
@@ -61,6 +63,12 @@ class LauncherDialog : public rex::ui::ImGuiDialog {
   char edit_author_buf_[256] = {};
   char edit_version_buf_[128] = {};
   bool pending_manifest_reload_ = false;
+  // Cached mod list (rebuilt lazily; invalidated when the pipeline generation
+  // changes or the user edits/enables a mod) and its search filter.
+  std::vector<dbz1::ModInfo> mods_cache_;
+  bool mods_loaded_ = false;
+  char mods_search_[128] = {};
+  unsigned int last_pipeline_gen_ = 0;
   // AFS source-archive path buffers (pipeline). Mirrors the persisted cvars.
   char afs_b1_buf_[512] = {};
   char afs_b3_buf_[512] = {};

@@ -1,205 +1,219 @@
-# DBZ Budokai 1 HD Collection — Recompile ReXGlue + Modding
+# DBZ Budokai 1 HD Collection
 
-Copyright (c) 2026 **NovaPowers**. Released under the MIT License (see `LICENSE`).
+[English](README_EN.md) · Español
 
-Static recompilation of **Dragon Ball Z: Budokai HD Collection** (Xbox 360) for
-Windows, built on the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk),
-with a launcher and a model-modding system validated in-game.
+Un port de *Dragon Ball Z: Budokai HD Collection* (Xbox 360) a PC, hecho con el
+[ReXGlue SDK](https://github.com/rexglue/rexglue-sdk). El código PowerPC del
+juego se recompila de forma estática y queda integrado en un único ejecutable
+con su propio launcher y sistema de mods. **No es un emulador**: el juego corre
+nativo en Windows.
 
-> ⚠️ **Origen**: este proyecto se **rehízo desde cero** sobre ReXGlue. El
-> repositorio [`WistfulHopes/DBZ1`](https://github.com/WistfulHopes/DBZ1) se
-> tomó **solo como referencia** (para entender la API del SDK), **NO como base
-> ni copia de código**. El launcher, mods, regiones y herramientas son trabajo
-> original de **NovaPowers**.
+[![Release](https://img.shields.io/github/v/release/novapowers0/DBZ-Budokai-1-HD-Collection?sort=semver&style=flat-square&color=orange&label=Release)](https://github.com/novapowers0/DBZ-Budokai-1-HD-Collection/releases/latest)
+[![Plataforma](https://img.shields.io/badge/Plataforma-Windows-0078D6?style=flat-square)](https://github.com/novapowers0/DBZ-Budokai-1-HD-Collection/releases/latest)
+[![Licencia](https://img.shields.io/github/license/novapowers0/DBZ-Budokai-1-HD-Collection?style=flat-square)](LICENSE)
+[![Estrellas](https://img.shields.io/github/stars/novapowers0/DBZ-Budokai-1-HD-Collection?style=flat-square&color=yellow)](https://github.com/novapowers0/DBZ-Budokai-1-HD-Collection)
+[![Built with](https://img.shields.io/badge/built%20with-ReXGlue-8A2BE2?style=flat-square)](https://github.com/rexglue/rexglue-sdk)
+
+| | |
+|---|---|
+| Jugadores | 1–2 (versus) |
+| Plataforma | Windows |
+| Motor | Xbox 360 (ReXGlue SDK) |
+| Género | Lucha 3D |
+| Versión | v1.0.0 |
+
+Copyright (c) 2026 **NovaPowers**. Licencia MIT (ver `LICENSE`).
+
+> **Origen**: este proyecto se **rehízo desde cero** sobre ReXGlue. El
+> repositorio [`WistfulHopes/DBZ1`](https://github.com/WistfulHopes/DBZ1) se tomó
+> **solo como referencia** (para entender la API del SDK), **NO como base ni
+> copia de código**. El launcher, los mods, las regiones y las herramientas son
+> trabajo original de **NovaPowers**.
 
 ---
 
-## ⚖️ Copyright / Legal
+## Aviso legal
 
-**El juego y sus datos NO se distribuyen.** Debes aportar los archivos de tu
-**copia legal** del juego (el `.xex` y los `data_*.afs`). Este proyecto sigue la
-convención "copyright-friendly" de la comunidad de recompilación estática
-(como `mstan/DragonBallZBuusFuryRecomp`): el código y el launcher se
-distribuyen, **el contenido del juego no**.
+Este proyecto no incluye el juego. Para jugar necesitas aportar los archivos de
+**tu copia legal**: el ejecutable (`default.xex`) y los `data_*.afs` de la
+región que uses. Es la convención habitual en la comunidad de recompilación
+estática (por ejemplo `mstan/DragonBallZBuusFuryRecomp`): se distribuye el
+código y el launcher, no el contenido del juego.
 
-- Ver `baserom.md` para la identidad exacta de los archivos (tamaño y checksums)
-  y cómo extraerlos de la ISO.
+- En `baserom.md` está la identidad exacta de cada archivo (tamaños y checksums
+  SHA-256) y cómo extraerlos de tu ISO.
 - El código recompilado (`generated/`) se genera **localmente** a partir de tu
-  `.xex` y **no se sube** al repositorio.
+  `.xex` y no se sube al repositorio.
 
-Proyecto no oficial, sin fines comerciales, de investigación y preservación.
-No está afiliado ni avalado por Bandai Namco, Shueisha, Toei Animation ni ningún
-titular de los derechos de Dragon Ball.
+Es un proyecto no oficial, sin ánimo de lucro, de investigación y preservación.
+No tiene relación con Bandai Namco, Shueisha, Toei Animation ni ningún titular
+de los derechos de Dragon Ball.
 
 ---
 
-## Estructura de carpetas
+## Cómo jugar
+
+1. Descarga el ZIP de **Releases** y descomprímelo donde quieras.
+2. Pon junto a `dbz1.exe` los archivos de tu copia legal, así:
+
+   ```
+   C:\Juegos\DBZ1\              C:\Juegos\DBZ1\
+   ├── dbz1.exe                 ├── dbz1.exe
+   ├── default.xex              └── assets\
+   ├── us\ (y/o eu\)                ├── default.xex
+                                    ├── us\ (y/o eu\)
+   ```
+
+   El `default.xex` y la carpeta de datos pueden ir sueltos junto al ejecutable
+   o dentro de `assets\`. El launcher lo detecta solo.
+3. Ejecuta `dbz1.exe`.
+4. En el launcher elige **Región** (USA / EU PAL), **Idioma**, **Vídeo** y
+   **Audio**, y pulsa **Play**. El launcher recuerda la configuración; si marcas
+   *Skip launcher on boot*, los siguientes arranques van directos al juego.
+
+### Qué archivos necesitas
+
+- **USA**: a `us\` → `data_us.afs`, `data_sp.afs`, `data_fr.afs`, `adx_us.afs`,
+  `data_yah.afs`.
+- **EU/PAL**: a `eu\` → `data_en.afs`, `data_fr.afs`, `data_ge.afs`,
+  `data_it.afs`, `data_sp.afs`, `adx_jp.afs`, `data_yah.afs`.
+
+Solo necesitas el ejecutable y los datos de tu región, no toda la ISO. Para
+extraerlos de tu ISO legal usa una herramienta tipo `extract-xiso` (lee el
+sistema de archivos FATX de Xbox 360). Puedes verificar los archivos contra
+`baserom.md`.
+
+---
+
+## Estructura del repositorio
 
 ```
 DBZ-Budokai-1-HD-Collection/
-├── assets/                  # NO incluido. Tus archivos del juego (ver baserom.md)
-│   ├── default.xex          #   el ejecutable (USA y EU son idénticos)
-│   ├── us/                  #   datos región USA (data_us.afs, adx_us.afs...)
-│   └── eu/                  #   datos región EU/PAL (data_en.afs, adx_jp.afs...)
-├── src/                     # Código fuente del recompilador/launcher/mods
-│   ├── main.cpp             #   entrada, ventana, crash handler
-│   ├── region.cpp           #   montaje de assets us/eu
-│   ├── mods.cpp             #   sistema de mods (overlay AFS)
-│   ├── launcher/            #   UI del launcher + pipeline de modelos
-│   └── ingame/              #   menú in-game (F10)
-├── generated/               # NO incluido. Código generado del .xex (ver README ahí)
-├── mod center hd/           # Herramientas Python de modding (propias)
-│   ├── paths.py             #   rutas portables (sin rutas de usuario)
-│   ├── characters_db.py     #   catálogo maestro de personajes
-│   ├── swaps/               #   swaps B1→B1
-│   ├── conversores/         #   ports (B3→B1, PS2→HD)
-│   ├── analizadores/        #   RE de bins HD
-│   └── exportadores/        #   exportar OBJ/DDS/FBX
-├── mods/                    # Carpeta de mods de usuario (vacía)
-├── tools/                   # xbcompress.exe / xbdecompress.exe (portables)
-├── docs/                    # Documentación completa
-├── CMakeLists.txt           # Build (REXSDK_DIR o rexglue/ junto al proyecto)
-├── baserom.md               # Archivos del juego requeridos + cómo extraerlos
-└── LICENSE                  # MIT (NovaPowers)
+├── default.xex               # NO incluido. Ejecutable del juego
+├── us/ · eu/                 # NO incluido. Datos de región
+├── assets/                   # NO incluido. Alternativa: default.xex + us/ · eu/
+├── src/                      # Recompilador + launcher + sistema de mods
+│   ├── main.cpp              #   entrada, ventana, gestor de crash
+│   ├── mods.cpp              #   sistema de mods (overlay AFS)
+│   ├── region.cpp            #   montaje de assets us/eu
+│   ├── launcher/             #   interfaz del launcher + pipeline de modelos
+│   └── ingame/               #   menú in-game (F10)
+├── generated/                # NO incluido. Código derivado de tu .xex
+├── mod center hd/            # Herramientas Python de modding (propias)
+├── patches/                  # Parches del ReXGlue SDK (ver su README)
+├── mods/                     # Mods de usuario (vacía)
+├── tools/                    # xbcompress/xbdecompress + scripts de release
+├── docs/                     # Documentación completa
+├── CMakeLists.txt            # Build
+├── baserom.md                # Archivos del juego requeridos + cómo extraerlos
+└── LICENSE                   # MIT (NovaPowers)
 ```
 
 ---
 
-## Quick start (jugadores)
+## Regiones USA / EU
 
-1. **Descarga** el ZIP de Windows desde la pestaña **Releases** y extráelo.
-2. **Aporta los archivos del juego**: crea `assets/` junto a `dbz1.exe` y copia
-   el `.xex` y los `data_*.afs` de tu copia legal (ver `baserom.md` y "Instalar
-   el juego" abajo).
-3. **Ejecuta** `dbz1.exe`.
-4. En el launcher elige **Región** (USA / EU PAL), **Idioma**, **Vídeo** y
-   **Audio**, y pulsa **Play**.
-
-> El launcher recuerda la configuración. Si marcas "Skip launcher on boot",
-> los siguientes arranques van directos al juego.
-
-### Instalar el juego (aportar los archivos)
-
-El paquete de release **no trae** los archivos del juego (copyright). Tienes
-que extraerlos de tu **ISO legal** de *Dragon Ball Z: Budokai HD Collection*
-(Xbox 360):
-
-1. Extrae la ISO con una herramienta tipo `extract-xiso` (lee el sistema de
-   archivos FATX de Xbox 360).
-2. Copia a `assets/default.xex` el ejecutable del juego.
-3. Copia la carpeta de datos de tu región:
-   - **USA**: a `assets/us/` → `data_us.afs`, `data_sp.afs`, `data_fr.afs`,
-     `adx_us.afs`, `data_yah.afs`.
-   - **EU/PAL**: a `assets/eu/` → `data_en.afs`, `data_fr.afs`, `data_ge.afs`,
-     `data_it.afs`, `data_sp.afs`, `adx_jp.afs`, `data_yah.afs`.
-4. Verifica los archivos contra `baserom.md` (tamaños y checksums SHA-256).
-
-Solo necesitas el ejecutable y los archivos de datos, **no toda la ISO**.
-
----
-
-## Regiones EU/US
-
-- Los `.xex` USA y EU son **byte-idénticos** (misma región lógica; la región
-  está en los datos).
-- El launcher (pestaña *Video* → *Region*: `USA` / `EU (PAL)`) o el cvar
-  `dbz1_region` montan `assets/us` o `assets/eu` en `game:\us`.
-- El guardado es compartido entre regiones.
-
----
-
-## Bugs conocidos (blackouts)
-
-Pantalla en negro (blackout) en determinadas secuencias renderizadas. Todos
-comparten la misma causa raíz: la animación/escena no se resuelve al
-render-target que se presenta (el personaje queda fuera del frustum de recorte
-con `clip_disable=0` → no rasteriza → negro opaco). En Xenia el mismo juego
-muestra estas escenas correctamente.
-
-| Bug | Estado |
-|---|---|
-| Blackout al entrar en combate (duelo, ~4.5s) | ⚠️ Diagnosticado, no bloquea |
-| Blackout en modo historia | ⚠️ Conocido |
-| Blackout en combates con presentación inicial | ⚠️ Conocido |
-| Blackout en ataques definitivos | ⚠️ Conocido |
-
-Los blackouts no bloquean la jugabilidad (solo una pausa en negro); el juego
-continúa correctamente después. Detalle técnico:
-`docs/re/INVESTIGACION_BLACKOUT_DUELO.md`.
+Los `.xex` USA y EU son **byte-idénticos** (la región lógica vive en los datos).
+El launcher (pestaña *Video* → *Region*) o el cvar `dbz1_region` montan
+`assets/us` o `assets/eu`. El guardado es compartido entre regiones.
 
 ---
 
 ## Mods
 
-> 🚧 **Estado: WIP (Work In Progress / en desarrollo).** El sistema de mods
-> funciona, pero es experimental y puede cambiar. Úsalo con copias de seguridad.
-
-### Cómo funcionan
-
-Los mods **no modifican** los archivos originales del juego. En lugar de eso,
-el launcher aplica un **overlay**: reemplaza entradas concretas del AFS en
-memoria/arranque. Cada mod vive en una carpeta `mods/<nombre>/` (la carpeta
-`mods/` del repo se distribuye **vacía** — el contenido de los mods depende de
-datos con copyright del juego, así que no se incluyen):
+Los mods viven en `mods\<nombre>\` (la carpeta se distribuye vacía) y reemplazan
+entradas del AFS por overlay, sin tocar los AFS originales:
 
 ```
-mods/<mod>/us/data_sp.afs/2450/geom.bin   # modelo del slot 2450
-mods/<mod>/us/data_sp.afs/2451/tex.bin    # textura del slot 2451
-mods/<mod>/.disabled                      # si existe, el mod está OFF
+mods/<mod>/us/data_sp.afs/<entrada>/geom.bin   # override de una entrada (2450 = modelo)
+mods/<mod>/us/data_sp.afs/<entrada>/tex.bin    # override de una entrada (2451 = texturas)
+mods/<mod>/manifest.txt                        # metadatos (nombre, autor, versión...)
+mods/<mod>/.disabled                           # si existe, el mod está OFF
 ```
 
-- `2450` = geometría (modelo), `2451` = texturas. Esos "slots" corresponden a
-  la numeración interna de bins del personaje.
-- El override se instala en **todos** los `data_*.afs` de personaje, de modo
-  que funciona independientemente del AFS concreto que elija el juego según
-  región/idioma.
-- Un mod se activa/desactiva desde el launcher (pestaña Mods) o creando/
-  borrando el archivo `.disabled`.
+Se gestionan visualmente desde la pestaña **Mods** del launcher (con buscador,
+activar/desactivar, editar manifest) o con las herramientas de `mod center hd/`.
+Guías en `docs/tutoriales/`.
 
-### Consumo de espacio
+### Dos niveles de "mods"
 
-⚠️ **Los mods de modelos ocupan bastante espacio en disco.** Cada mod es una
-**copia completa** del bin del personaje (geometría + texturas) comprimida y
-paddeada, y se replica en **todos** los `data_*.afs` de personaje de la región
-para que funcione en cualquier idioma. En la práctica:
+1. **Aplicar/cargar mods ya creados** (pestaña Mods) — **funciona siempre**, sin
+   dependencias externas. El runtime lee la carpeta `mods/` junto a `assets/`.
+2. **Crear mods con el Model pipeline** (pestaña Mods → *Model pipeline*:
+   *Scan characters*, *Port B3→B1* y *Swap B1→B1*) — **requiere**:
 
-- Un modelo + su textura suelen ocupar **~5–30 MB por mod** (comprimido).
-- Como el override se copia en varios AFS, el total puede multiplicarse.
-- Con varios mods activos a la vez, **es fácil acumular cientos de MB** de
-  overlays en `mods/`.
+   - **Python 3** instalado y accesible como `python`.
+   - Los **archivos del juego** (`assets/`), porque el pipeline extrae los
+     modelos de los AFS reales.
+   - Para **Port B3→B1**, el `data_cmn.afs` del **B3** (carpeta hermana
+     `DBZ Budokai 3 HD Collection/us/` o variable de entorno `DBZ3_ROOT`).
 
-Por eso se recomienda: activar solo los mods que vayas a usar, y eliminar los
-que ya no necesites (el launcher permite gestionarlos).
+   El bundle ya trae la toolchain (`mod center hd/` + `tools/`), pero **no**
+   incluye Python. Si *Scan characters* falla, revisa que `mod center hd/` y
+   `tools/` sigan junto a `dbz1.exe`, que `python` esté instalado y que
+   `assets/` tenga los AFS. Log del pipeline: `pipeline_cmd.log`.
 
-### Crear / instalar
+### Qué hace el launcher
 
-Gestión visual en el launcher (pestaña Mods) o con las herramientas de
-`mod center hd/` (swaps B1→B1, port B3→B1, port PS2→HD). Guía completa:
-`docs/tutoriales/TUTORIAL_MODS.md` y `docs/tutoriales/FORMATO_MODS.md`.
+- **Video**: región, idioma, resolución interna (1x–4x), fullscreen, VSync,
+  anisotrópico, gamma, MSAA 2x, FXAA, frame cap, backend gráfico (D3D12 /
+  Vulkan) y escalado FidelityFX (Bilinear / CAS / FSR / FSR2 / FSR3).
+- **Audio**: volumen maestro y dispositivo de salida.
+- **Input**: deadzone, vibración y emulación teclado/ratón (remapeo de teclas).
+- **Mods**: activar/desactivar, editar manifest y el **Model pipeline**
+  (catálogo de personajes, Port B3→B1 y Swap B1→B1).
+- **Dev**: modo dev (overlay F10), contador de FPS y logging de diagnóstico GPU.
 
 ---
 
-## Estado (17/08/2026)
+## Estado
 
 | Técnica | Estado |
 |---|---|
-| Swap nativo B1→B1 | ✅ **100% funcional** (CHZ, Android 19) |
-| Port B3 HD→B1 HD | ✅ **100% funcional** (Dr. Gero) |
-| Port PS2→HD | ⚠️ **VIABLE** — entra en combate, modelo deforme por decimación |
-| Port de movesets | ❌ No viable sin RE completa (#ACM) |
-| GameCube como fuente | ❌ Formato distinto (#ACO/#ACB) |
+| Swap nativo B1→B1 | ✅ Funcional (CHZ, Android 19) |
+| Port B3 HD→B1 HD | ✅ Funcional (Dr. Gero, Dabura) |
+| Port PS2→HD | 🔬 Viable — entra en combate; modelo deforme por decimación |
+| Port de movesets (#ACM) | ❌ No viable sin RE completa |
+| Backend Vulkan | 🧪 Experimental (más lento; base para Linux) |
+| Upscalers FSR2/FSR3 | 🧪 Experimentales (temporales sintéticos, por-frame) |
+| Blackouts de cinemáticas | 🔬 Diagnosticados, no bloquean |
 
 ---
 
-## Building from source (desarrolladores)
+## Novedades de v1.0.0
 
-Requisitos: compilador C++23, CMake ≥ 3.25, y el [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk)
-(`REXSDK_DIR` o una carpeta `rexglue/` junto al proyecto).
+- **Launcher renovado (QoL)**: buscador de mods, caché de la lista, botones
+  *Activar todos* / *Desactivar todos* / *Refrescar* / *Abrir carpeta*, badges de
+  tipo con color, filas alternas y refresco automático tras un port/swap.
+- **Empaquetado reproducible**: `tools/make_release.ps1` monta el ZIP desde
+  `src/version.rc` (fuente única de verdad de la versión),
+  `tools/verify_release.ps1` lo valida antes de publicar y
+  `tools/sync_github.ps1` sincroniza el árbol del proyecto hacia `github/`.
+- **`patches/`** distribuido: los parches del ReXGlue SDK que necesita el
+  proyecto, con su README y el procedimiento de aplicación/recompilación.
+- **README bilingüe** (ES/EN), `README_PRIMER_ARRANQUE.txt` y
+  `MODDING_README.md` para el usuario final.
+- **Bundle del Model pipeline** (`mod center hd/` + `tools/`) incluido en el
+  release: los mods funcionan out-of-the-box (ver v0.5.1).
+- **Vulkan [Experimental]** y **nitidez CAS** (ver v0.5.0).
+- Historial completo por versión en `RELEASE_README.md`.
+
+---
+
+## Compilar desde el código
+
+Necesitas un compilador C++23, CMake ≥ 3.25 y el
+[ReXGlue SDK](https://github.com/rexglue/rexglue-sdk) (`REXSDK_DIR` o una carpeta
+`rexglue/` junto al proyecto).
+
+> Aplica primero los parches del runtime (`patches/`) sobre tu copia del SDK,
+> tal y como explica `patches/README.md`, y recompila el runtime.
 
 ```
 git clone --recurse-submodules https://github.com/novapowers0/DBZ-Budokai-1-HD-Collection.git
 cd DBZ-Budokai-1-HD-Collection
-# 1) aporta tu .xex legal en assets/default.xex
+
+# 1) pon tu .xex legal en assets/default.xex
 # 2) regenera el código derivado del xex
 cmake --build out/build/win-amd64-release --target dbz1_codegen
 # 3) compila
@@ -209,19 +223,9 @@ cmake --build out/build/win-amd64-release
 out\build\win-amd64-release\dbz1.exe
 ```
 
-> El código recompilado (`generated/`) se deriva de tu `.xex` y **nunca se
-> sube** (ver `generated/README.md` y `.gitignore`).
-
----
-
-## Rutas portables
-
-- Las herramientas detectan los AFS desde `assets/` o desde la ruta que les
-  pases en el launcher (pestaña Mods → Archivos fuente).
-- El proyecto B3 se localiza con la variable `DBZ3_ROOT` o como carpeta
-  hermana `DBZ Budokai 3 HD Collection`.
-- `xbcompress.exe`/`xbdecompress.exe` viven en `tools/` (o vía
-  `DBZ1_XBCOMP_DIR`).
+El código recompilado (`generated/`) se deriva de tu `.xex` y no se sube (ver
+`generated/README.md` y `.gitignore`). La estructura del paquete de release la
+monta `tools/make_release.ps1`.
 
 ---
 
@@ -232,4 +236,4 @@ out\build\win-amd64-release\dbz1.exe
 - [WistfulHopes/DBZ1](https://github.com/WistfulHopes/DBZ1) — referencia de la
   API del SDK (no usado como base).
 - Comunidad de modding de Budokai — herramientas y modelos de referencia.
-- **NovaPowers** — autor del sistema de mods, launcher y herramientas.
+- **NovaPowers** — autor del launcher, el sistema de mods y las herramientas.

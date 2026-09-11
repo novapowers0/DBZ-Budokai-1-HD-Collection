@@ -22,6 +22,7 @@ out/
 build/
 build-*/
 release-stage/
+release-stage*/
 artifacts/
 *.exe
 *.dll
@@ -30,6 +31,20 @@ artifacts/
 *.obj
 *.tlog
 
+# ...except the portable compression tools shipped with the repo/mod pipeline.
+!tools/
+!tools/xbcompress.exe
+!tools/xbdecompress.exe
+!tools/MSVCP71.dll
+!tools/MSVCR71.dll
+!tools/xbdm.dll
+
+# ...and the compiled runtime binaries kept next to the release docs.
+!github/*.dll
+
+# Release ZIPs are GitHub Release assets, not versioned content.
+*.zip
+
 # Generated code is derived from the copyrighted .xex. Regenerate locally.
 generated/*
 !generated/README.md
@@ -37,6 +52,13 @@ generated/*
 # ReXGlue SDK (third-party, provided separately by rexglue/rexglue-sdk)
 rexglue/
 rexglue-sdk/
+
+# ...except the SDK patches distributed in patches/ (mods, backends, chrono).
+!patches/
+patches/*
+!patches/README.md
+!patches/rexglue-sdk/
+!patches/rexglue-sdk/**
 
 # Extracted/analysis outputs.
 afs_out/
